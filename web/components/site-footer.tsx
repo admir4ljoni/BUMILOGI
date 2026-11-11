@@ -29,7 +29,9 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <p className="footer-bottom">© 2026 BUMILOGI, Universitas Sebelas Maret, Surakarta</p>
+        <p className="footer-bottom">
+          © 2026 BUMILOGI, Universitas Sebelas Maret, Surakarta · <Link href="/privasi">Kebijakan Privasi</Link>
+        </p>
       </div>
     </footer>
   );
