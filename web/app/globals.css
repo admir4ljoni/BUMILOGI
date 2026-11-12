@@ -803,6 +803,19 @@ button {
   padding-block: var(--s-3xl) 0;
 }
 
+.privacy {
+  max-width: 72ch;
+  padding-block: var(--s-3xl) var(--s-2xl);
+  line-height: 1.7;
+}
+.privacy h2 {
+  margin-top: var(--s-xl);
+  font-size: 22px;
+}
+.privacy li + li {
+  margin-top: var(--s-sm);
+}
+
 /* Admin */
 .admin-box {
   display: grid;
