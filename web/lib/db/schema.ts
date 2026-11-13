@@ -171,7 +171,7 @@ export const account = pgTable(
   {
     id: text().primaryKey(),
     accountId: text("account_id").notNull(),
-    providerId: text("provider_id").notNull(), // 'credential' for email + password, later 'google'
+    providerId: text("provider_id").notNull(), // 'credential' (email + password is the only login)
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
