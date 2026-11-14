@@ -5,11 +5,11 @@ export const metadata: Metadata = {
   description: "Data apa yang disimpan situs dan aplikasi BUMILOGI Guru, untuk apa, dan cara menghapusnya.",
 };
 
-// Google requires this page before the app's Google sign-in can leave "Testing".
+// Tells teachers and parents what we store about children.
 // Keep it in step with what lib/db/schema.ts actually stores.
 export default function PrivacyPage() {
   return (
-    <article className="container privacy">
+    <article className="container legal">
       <h1>Kebijakan Privasi</h1>
       <p className="lead">
         BUMILOGI adalah proyek riset kampus di Universitas Sebelas Maret, Surakarta, tentang perkembangan berpikir komputasional anak usia 4–6
@@ -21,8 +21,7 @@ export default function PrivacyPage() {
       <h2>Data yang kami simpan</h2>
       <ul>
         <li>
-          <strong>Akun guru:</strong> nama, alamat email, dan kata sandi dalam bentuk tersandi (hash). Jika masuk dengan Google, kami menerima
-          nama, email, dan foto profil akun Google Anda.
+          <strong>Akun guru:</strong> nama, alamat email, dan kata sandi dalam bentuk tersandi (hash).
         </li>
         <li>
           <strong>Sesi masuk:</strong> alamat IP dan jenis perangkat atau peramban, agar Anda tetap masuk dan akun tetap aman.
@@ -53,7 +52,7 @@ export default function PrivacyPage() {
         <li>Guru hanya bisa melihat kelas, anak, dan jawaban miliknya sendiri.</li>
         <li>Tim peneliti BUMILOGI, untuk keperluan riset.</li>
         <li>
-          Penyedia layanan yang kami pakai: Vercel (server situs), Neon (database, di Singapura), Google (masuk dengan Google), dan Gmail
+          Penyedia layanan yang kami pakai: Vercel (server situs), Neon (database, di Singapura), dan Gmail
           (email atur ulang kata sandi).
         </li>
       </ul>
