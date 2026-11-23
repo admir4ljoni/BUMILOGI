@@ -179,5 +179,49 @@ ThemeData buildTheme() {
       linearTrackColor: AppColors.cream,
     ),
     dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 2),
+    tabBarTheme: TabBarThemeData(
+      labelColor: AppColors.ink,
+      unselectedLabelColor: AppColors.inkMuted,
+      labelStyle: AppText.label,
+      unselectedLabelStyle: AppText.label,
+      indicatorColor: AppColors.orange,
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicator: const UnderlineTabIndicator(borderSide: BorderSide(color: AppColors.orange, width: 4)),
+      dividerColor: AppColors.line,
+    ),
+    // Toasts: ink text on sand, radius 16.
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.sand,
+      contentTextStyle: AppText.body.copyWith(fontSize: 16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.input)),
+      elevation: 0,
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppColors.white,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+      dragHandleColor: AppColors.line,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.card))),
+    ),
+    dialogTheme: DialogThemeData(
+      elevation: 0,
+      backgroundColor: AppColors.white,
+      surfaceTintColor: Colors.transparent,
+      titleTextStyle: AppText.cardTitle,
+      contentTextStyle: AppText.body,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card)),
+    ),
+    // No blurred shadows anywhere: the line border sets the menu and dialog apart.
+    popupMenuTheme: PopupMenuThemeData(
+      elevation: 0,
+      color: AppColors.white,
+      surfaceTintColor: Colors.transparent,
+      textStyle: AppText.body,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.input),
+        side: const BorderSide(color: AppColors.line, width: 2),
+      ),
+    ),
   );
 }
