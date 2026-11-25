@@ -11,7 +11,7 @@ import '../widgets/level_card.dart';
 import '../widgets/load_states.dart';
 
 const _days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-const _months = [
+const monthNames = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', //
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
 ];
@@ -21,7 +21,7 @@ String levelGroupLabel(DateTime publishedAt, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   final monday = today.subtract(Duration(days: today.weekday - 1));
   if (!publishedAt.isBefore(monday)) return 'Minggu ini';
-  return '${_days[publishedAt.weekday - 1]}, ${publishedAt.day} ${_months[publishedAt.month - 1]} ${publishedAt.year}';
+  return '${_days[publishedAt.weekday - 1]}, ${publishedAt.day} ${monthNames[publishedAt.month - 1]} ${publishedAt.year}';
 }
 
 class LevelPickerScreen extends StatefulWidget {
