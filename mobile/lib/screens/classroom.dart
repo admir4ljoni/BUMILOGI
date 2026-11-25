@@ -12,6 +12,7 @@ import '../widgets/load_states.dart';
 import '../widgets/press_button.dart';
 import 'level_board.dart';
 import 'level_picker.dart';
+import 'student_history.dart';
 
 class ClassroomScreen extends StatefulWidget {
   const ClassroomScreen({super.key, required this.classroom});
@@ -124,8 +125,11 @@ class _ClassroomScreenState extends State<ClassroomScreen> with SingleTickerProv
   }
 
   Future<void> _openLevel(Assignment assignment) async {
-    final removed = await Navigator.of(context)
-        .push<bool>(MaterialPageRoute(builder: (_) => LevelBoardScreen(assignment: assignment)));
+    final removed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => LevelBoardScreen(assignment: assignment, students: _students!),
+      ),
+    );
     if (removed == true) _load();
   }
 
@@ -286,6 +290,9 @@ class _ClassroomScreenState extends State<ClassroomScreen> with SingleTickerProv
           contentPadding: EdgeInsets.zero,
           minTileHeight: 56,
           title: Text(student.name, style: AppText.body),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => StudentHistoryScreen(student: student))),
           trailing: PopupMenuButton<VoidCallback>(
             tooltip: 'Menu ${student.name}',
             onSelected: (action) => action(),
