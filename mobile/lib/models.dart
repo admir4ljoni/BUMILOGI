@@ -82,3 +82,63 @@ class Assignment {
   final int id;
   final Level level;
 }
+
+// The four arrow tiles, in the API's words.
+const commands = ['atas', 'bawah', 'kiri', 'kanan'];
+const maxTiles = 18; // the physical board's instruction row has 18 slots
+
+// Where the pawn stood after a tile moved it. `dir`: 0 up, 1 right, 2 down, 3 left (the way it last
+// moved); `at` is the index of the tile that moved it.
+typedef Step = ({int x, int y, int dir, int at});
+
+// A child's answer and the server's verdict. POST /attempts also sends `steps` and `collision_at`
+// (for the replay); the history rows send `level_title` instead.
+class Attempt {
+  Attempt({
+    required this.id,
+    required this.levelId,
+    required this.program,
+    required this.tilesUsed,
+    required this.optimalTiles,
+    required this.outcome,
+    required this.isOptimal,
+    required this.createdAt,
+    this.levelTitle = '',
+    this.steps = const [],
+    this.collisionAt,
+  });
+
+  factory Attempt.fromJson(Map<String, dynamic> json) => Attempt(
+    id: json['id'] as int,
+    levelId: json['level_id'] as int,
+    program: [for (final command in json['program'] as List) command as String],
+    tilesUsed: json['tiles_used'] as int,
+    optimalTiles: json['optimal_tiles'] as int,
+    outcome: json['outcome'] as String,
+    isOptimal: json['is_optimal'] as bool,
+    createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+    levelTitle: json['level_title'] as String? ?? '',
+    steps: [
+      for (final step in json['steps'] as List? ?? const [])
+        (
+          x: step['pose']['x'] as int,
+          y: step['pose']['y'] as int,
+          dir: step['pose']['dir'] as int,
+          at: step['at'] as int,
+        ),
+    ],
+    collisionAt: json['collision_at'] as int?,
+  );
+
+  final int id;
+  final int levelId;
+  final List<String> program;
+  final int tilesUsed;
+  final int optimalTiles;
+  final String outcome; // 'success', 'collision' or 'incomplete'
+  final bool isOptimal;
+  final DateTime createdAt;
+  final String levelTitle; // history rows only
+  final List<Step> steps; // POST /attempts only
+  final int? collisionAt; // the tile that hit an obstacle or the edge (POST /attempts only)
+}
