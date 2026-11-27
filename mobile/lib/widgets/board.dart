@@ -210,7 +210,7 @@ class Replay {
     }
   }
 
-  static const stepMs = 250;
+  static const stepMs = 450; // the web board's normal speed, slow enough for a child to follow
   static const wobbleMs = 600;
   static const confettiMs = 1400;
   static const _confettiColors = [
