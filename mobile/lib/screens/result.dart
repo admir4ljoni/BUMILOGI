@@ -31,12 +31,22 @@ class ResultScreen extends StatefulWidget {
 }
 
 class _ResultScreenState extends State<ResultScreen> with SingleTickerProviderStateMixin {
+  // A still moment on the start cell before the pawn moves, so the teacher and child see where it
+  // starts; the phone also finishes the page's slide-in during it.
+  static const _holdMs = 700.0;
+  // The longest one frame may advance the replay. A stall (a slow phone building the page, garbage
+  // collection) then pauses the pawn instead of making it skip cells to catch up with the clock.
+  static const _maxFrameMs = 34.0;
+
   late final _replay = Replay(widget.level, widget.attempt);
-  late final _controller = AnimationController(vsync: this, duration: _replay.duration);
+  late final _totalMs = _replay.duration.inMilliseconds.toDouble();
+  late final _ticker = createTicker(_tick);
+  // Replay time in ms (negative while holding); repaints the board through the painter's `repaint:`.
+  final _elapsed = ValueNotifier<double>(-_holdMs);
   // The strip's ringed tile; changes a few times per replay, so only the strip rebuilds.
   final _active = ValueNotifier<int?>(null);
+  Duration _lastFrame = Duration.zero;
   bool _started = false;
-  Animation<double>? _route; // the page's slide-in
   bool _done = false;
 
   @override
@@ -46,37 +56,33 @@ class _ResultScreenState extends State<ResultScreen> with SingleTickerProviderSt
     _started = true;
     // Reduced motion: no sliding, wobble or confetti; straight to the final pose and the verdict.
     if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.value = 1;
-      _active.value = _replay.activeAt(_replay.duration.inMilliseconds.toDouble());
-      _done = true;
-      return;
-    }
-    _controller.addListener(() {
-      _active.value = _replay.activeAt(_controller.value * _replay.duration.inMilliseconds);
-    });
-    _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed && mounted) setState(() => _done = true);
-    });
-    // Start once the page has slid in: the replay's clock runs from its first frame, so frames lost
-    // to building the page on a slow phone would otherwise make the pawn skip the first cells.
-    _route = ModalRoute.of(context)?.animation;
-    if (_route == null || _route!.isCompleted) {
-      _controller.forward();
+      _finish();
     } else {
-      _route!.addStatusListener(_startWhenShown);
+      _ticker.start();
     }
   }
 
-  void _startWhenShown(AnimationStatus status) {
-    if (!status.isCompleted) return;
-    _route!.removeStatusListener(_startWhenShown);
-    _controller.forward();
+  void _tick(Duration sinceStart) {
+    final frameMs = (sinceStart - _lastFrame).inMicroseconds / 1000;
+    _lastFrame = sinceStart;
+    final ms = _elapsed.value + frameMs.clamp(0, _maxFrameMs);
+    if (ms >= _totalMs) return setState(_finish);
+    _elapsed.value = ms;
+    if (ms >= 0) _active.value = _replay.activeAt(ms);
+  }
+
+  // Jumps to the end: the final pose, the failing tile ringed, the verdict shown. Also "Lewati".
+  void _finish() {
+    _ticker.stop();
+    _elapsed.value = _totalMs;
+    _active.value = _replay.activeAt(_totalMs);
+    _done = true;
   }
 
   @override
   void dispose() {
-    _route?.removeStatusListener(_startWhenShown);
-    _controller.dispose();
+    _ticker.dispose();
+    _elapsed.dispose();
     _active.dispose();
     super.dispose();
   }
@@ -102,7 +108,7 @@ class _ResultScreenState extends State<ResultScreen> with SingleTickerProviderSt
                     return Center(
                       child: SizedBox(
                         width: side,
-                        child: BoardView(widget.level, painter: ReplayPainter(_replay, _controller)),
+                        child: BoardView(widget.level, painter: ReplayPainter(_replay, _elapsed)),
                       ),
                     );
                   },
@@ -146,7 +152,7 @@ class _ResultScreenState extends State<ResultScreen> with SingleTickerProviderSt
                   label: 'Lewati',
                   icon: Icons.skip_next,
                   color: AppColors.white,
-                  onPressed: () => _controller.value = 1,
+                  onPressed: () => setState(_finish),
                 )
               else
                 PressButton(
