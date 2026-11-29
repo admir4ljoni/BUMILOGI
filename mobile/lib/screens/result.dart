@@ -36,6 +36,7 @@ class _ResultScreenState extends State<ResultScreen> with SingleTickerProviderSt
   // The strip's ringed tile; changes a few times per replay, so only the strip rebuilds.
   final _active = ValueNotifier<int?>(null);
   bool _started = false;
+  Animation<double>? _route; // the page's slide-in
   bool _done = false;
 
   @override
@@ -56,11 +57,25 @@ class _ResultScreenState extends State<ResultScreen> with SingleTickerProviderSt
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed && mounted) setState(() => _done = true);
     });
+    // Start once the page has slid in: the replay's clock runs from its first frame, so frames lost
+    // to building the page on a slow phone would otherwise make the pawn skip the first cells.
+    _route = ModalRoute.of(context)?.animation;
+    if (_route == null || _route!.isCompleted) {
+      _controller.forward();
+    } else {
+      _route!.addStatusListener(_startWhenShown);
+    }
+  }
+
+  void _startWhenShown(AnimationStatus status) {
+    if (!status.isCompleted) return;
+    _route!.removeStatusListener(_startWhenShown);
     _controller.forward();
   }
 
   @override
   void dispose() {
+    _route?.removeStatusListener(_startWhenShown);
     _controller.dispose();
     _active.dispose();
     super.dispose();
