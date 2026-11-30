@@ -63,6 +63,19 @@ void main() {
       expect(await api.delete('/api/v1/students/1'), isNull);
     });
 
+    test('a download returns the raw bytes and the server\'s filename', () async {
+      final csv = http.Response.bytes(
+        [0xEF, 0xBB, 0xBF, ...'student\r\n'.codeUnits],
+        200,
+        headers: {'content-disposition': 'attachment; filename="bumilogi-kelas-3-2026-12-09.csv"'},
+      );
+      final file = await apiAnswering((_) async => csv).download('/x', fallbackName: 'kelas.csv');
+      expect(file.filename, 'bumilogi-kelas-3-2026-12-09.csv');
+      expect(file.bytes.take(3), [0xEF, 0xBB, 0xBF]); // the BOM survives, so Excel reads UTF-8
+      final unnamed = await apiAnswering((_) async => http.Response('a', 200)).download('/x', fallbackName: 'kelas.csv');
+      expect(unnamed.filename, 'kelas.csv');
+    });
+
     test('no connection and timeouts become one Indonesian message', () async {
       final offline = apiAnswering((_) async => throw const SocketException('down'));
       expect(await failureOf(offline.get('/x')), noConnectionMessage);
