@@ -288,8 +288,11 @@ void main() {
     );
     await tester.tap(find.text('buka'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400)); // the route is in, the replay (1.9 s) still running
+    await tester.pump(const Duration(milliseconds: 400)); // the route is in, the replay still running
     expect(tester.takeException(), isNull);
+    expect(find.text('Program berjalan…'), findsOneWidget);
+    // A 5 s stall (one long frame) pauses the replay instead of jumping it to the end.
+    await tester.pump(const Duration(seconds: 5));
     expect(find.text('Program berjalan…'), findsOneWidget);
 
     await tester.tap(find.text('Lewati'));
