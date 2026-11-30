@@ -2,6 +2,7 @@
 // picture in the app matches the physical toy and the site.
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
@@ -284,18 +285,18 @@ class Replay {
   static const _delta = {'atas': Offset(0, -1), 'bawah': Offset(0, 1), 'kiri': Offset(-1, 0), 'kanan': Offset(1, 0)};
 }
 
-// Driven by the replay's AnimationController through `repaint:`, so animation frames repaint only
-// the board and never rebuild the screen.
+// Repaints from the replay's elapsed time through `repaint:`, so animation frames repaint only the
+// board and never rebuild the screen.
 class ReplayPainter extends CustomPainter {
-  ReplayPainter(this.replay, this.progress) : super(repaint: progress);
+  ReplayPainter(this.replay, this.elapsedMs) : super(repaint: elapsedMs);
 
   final Replay replay;
-  final Animation<double> progress; // 0..1 over replay.duration
+  final ValueListenable<double> elapsedMs; // below 0 = still on the start cell
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.clipRect(Offset.zero & size); // confetti flies off the board; keep it inside the frame
-    replay.paint(canvas, size, progress.value * replay.duration.inMilliseconds);
+    replay.paint(canvas, size, max(elapsedMs.value, 0));
   }
 
   @override
