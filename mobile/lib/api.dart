@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -61,8 +62,22 @@ class Api {
   Future<dynamic> put(String path, Object body) => _send('PUT', path, body);
   Future<dynamic> delete(String path) => _send('DELETE', path);
 
+  // A file download (the CSV export): its bytes and the filename from content-disposition.
+  Future<({Uint8List bytes, String filename})> download(String path, {required String fallbackName}) async {
+    final response = await _request('GET', path);
+    final match = RegExp(r'filename="([^"]+)"').firstMatch(response.headers['content-disposition'] ?? '');
+    return (bytes: response.bodyBytes, filename: match?.group(1) ?? fallbackName);
+  }
+
   // Returns the decoded JSON body (null when empty).
   Future<dynamic> _send(String method, String path, [Object? body]) async {
+    final text = utf8.decode((await _request(method, path, body)).bodyBytes);
+    if (text.isEmpty) return null;
+    return jsonDecode(text);
+  }
+
+  // Sends the request; a failed one becomes an ApiException.
+  Future<http.Response> _request(String method, String path, [Object? body]) async {
     final request = http.Request(method, Uri.parse('$baseUrl$path'));
     request.headers['accept'] = 'application/json';
     if (token != null) request.headers['authorization'] = 'Bearer $token';
@@ -82,14 +97,14 @@ class Api {
       throw ApiException(noConnectionMessage);
     }
 
-    final text = utf8.decode(response.bodyBytes);
     // A 401 without a token is just a wrong password at sign-in, not an ended session.
     if (response.statusCode == 401 && token != null) {
       onSessionEnded?.call();
       throw ApiException(sessionEndedMessage);
     }
-    if (response.statusCode >= 400) throw ApiException(errorMessage(response.statusCode, text));
-    if (text.isEmpty) return null;
-    return jsonDecode(text);
+    if (response.statusCode >= 400) {
+      throw ApiException(errorMessage(response.statusCode, utf8.decode(response.bodyBytes)));
+    }
+    return response;
   }
 }
