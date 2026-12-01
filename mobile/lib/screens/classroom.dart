@@ -12,6 +12,7 @@ import '../widgets/load_states.dart';
 import '../widgets/press_button.dart';
 import 'level_board.dart';
 import 'level_picker.dart';
+import 'progress.dart';
 import 'student_history.dart';
 
 class ClassroomScreen extends StatefulWidget {
@@ -27,9 +28,10 @@ class _ClassroomScreenState extends State<ClassroomScreen> with SingleTickerProv
   late final Api _api = context.read<AuthState>().api;
   late final _tabs = TabController(length: 3, vsync: this);
   late String _name = widget.classroom.name;
-  // Both null until the first load succeeds.
+  // All null until the first load succeeds.
   List<Assignment>? _assignments;
   List<Student>? _students;
+  Progress? _progress;
   String? _error;
   bool _loading = false;
 
@@ -56,11 +58,13 @@ class _ClassroomScreenState extends State<ClassroomScreen> with SingleTickerProv
       final results = await Future.wait([
         _api.get('/api/v1/classrooms/$_id/assignments'),
         _api.get('/api/v1/classrooms/$_id/students'),
+        _api.get('/api/v1/classrooms/$_id/progress'),
       ]);
       if (!mounted) return;
       setState(() {
         _assignments = [for (final row in results[0] as List) Assignment.fromJson(row as Map<String, dynamic>)];
         _students = [for (final row in results[1] as List) Student.fromJson(row as Map<String, dynamic>)];
+        _progress = Progress.fromJson(results[2] as Map<String, dynamic>);
       });
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -124,13 +128,14 @@ class _ClassroomScreenState extends State<ClassroomScreen> with SingleTickerProv
     if (added == true) _load();
   }
 
+  // Answers may have been entered there (or the level removed): refresh, Kemajuan included.
   Future<void> _openLevel(Assignment assignment) async {
-    final removed = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => LevelBoardScreen(assignment: assignment, students: _students!),
       ),
     );
-    if (removed == true) _load();
+    _load();
   }
 
   // ----- children -----
@@ -223,15 +228,17 @@ class _ClassroomScreenState extends State<ClassroomScreen> with SingleTickerProv
           ),
         ),
       ),
-      body: assignments == null || students == null
+      body: assignments == null || students == null || _progress == null
           ? (_error != null ? ErrorRetry(_error!, onRetry: _load) : const Skeleton(rowHeight: 116))
           : TabBarView(
               controller: _tabs,
               children: [
                 RefreshIndicator(onRefresh: _load, child: _levelsTab(assignments)),
                 RefreshIndicator(onRefresh: _load, child: _studentsTab(students)),
-                // ponytail: placeholder until task 27 adds the charts and the CSV share.
-                const EmptyState('Grafik kemajuan kelas akan muncul di sini.'),
+                RefreshIndicator(
+                  onRefresh: _load,
+                  child: ProgressTab(classroomId: _id, progress: _progress!),
+                ),
               ],
             ),
       // The tab's main action, in thumb reach.
@@ -290,9 +297,10 @@ class _ClassroomScreenState extends State<ClassroomScreen> with SingleTickerProv
           contentPadding: EdgeInsets.zero,
           minTileHeight: 56,
           title: Text(student.name, style: AppText.body),
-          onTap: () =>
-              Navigator.of(context)
-                  .push(MaterialPageRoute<void>(builder: (_) => StudentHistoryScreen(student: student))),
+          // An answer may have been deleted there: refresh Kemajuan.
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => StudentHistoryScreen(student: student)))
+              .then((_) => _load()),
           trailing: PopupMenuButton<VoidCallback>(
             tooltip: 'Menu ${student.name}',
             onSelected: (action) => action(),
