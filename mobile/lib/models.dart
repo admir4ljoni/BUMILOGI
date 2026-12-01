@@ -142,3 +142,63 @@ class Attempt {
   final List<Step> steps; // POST /attempts only
   final int? collisionAt; // the tile that hit an obstacle or the edge (POST /attempts only)
 }
+
+// GET /classrooms/:id/progress. Rates are 0–1, or null when there's nothing to measure:
+// `solvedRate` with no attempts, `efficiency` with no solved attempt.
+class Summary {
+  Summary({required this.attempts, required this.solvedRate, required this.efficiency});
+
+  factory Summary.fromJson(Map<String, dynamic> json) => Summary(
+    attempts: json['attempts'] as int,
+    solvedRate: (json['solved_rate'] as num?)?.toDouble(),
+    efficiency: (json['efficiency'] as num?)?.toDouble(),
+  );
+
+  final int attempts;
+  final double? solvedRate; // solved attempts / attempts
+  final double? efficiency; // optimal tiles / tiles used, solved attempts only (1 = the shortest)
+}
+
+// One child's numbers, or the class's (then `id` is 0 and `name` empty). `first` and `latest` are
+// the first and the latest attempt on each level; `byDay` is oldest first.
+class ProgressSummary {
+  ProgressSummary({
+    required this.id,
+    required this.name,
+    required this.overall,
+    required this.first,
+    required this.latest,
+    required this.byDay,
+  });
+
+  factory ProgressSummary.fromJson(Map<String, dynamic> json) => ProgressSummary(
+    id: json['id'] as int? ?? 0,
+    name: json['name'] as String? ?? '',
+    overall: Summary.fromJson(json['overall'] as Map<String, dynamic>),
+    first: Summary.fromJson(json['first'] as Map<String, dynamic>),
+    latest: Summary.fromJson(json['latest'] as Map<String, dynamic>),
+    byDay: [
+      for (final day in json['by_day'] as List)
+        (date: DateTime.parse(day['date'] as String), summary: Summary.fromJson(day as Map<String, dynamic>)),
+    ],
+  );
+
+  final int id;
+  final String name;
+  final Summary overall;
+  final Summary first;
+  final Summary latest;
+  final List<({DateTime date, Summary summary})> byDay;
+}
+
+class Progress {
+  Progress({required this.classroom, required this.students});
+
+  factory Progress.fromJson(Map<String, dynamic> json) => Progress(
+    classroom: ProgressSummary.fromJson(json['class'] as Map<String, dynamic>),
+    students: [for (final row in json['students'] as List) ProgressSummary.fromJson(row as Map<String, dynamic>)],
+  );
+
+  final ProgressSummary classroom;
+  final List<ProgressSummary> students;
+}
