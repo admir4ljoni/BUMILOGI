@@ -74,17 +74,14 @@ void main() {
   });
 
   test('one sentence under each chart', () {
-    expect(overallReading(progress.classroom), 'Rata-rata kelas: 3 dari 10 percobaan berhasil (3 percobaan).');
-    expect(overallReading(rani), 'Rani: 5 dari 10 percobaan berhasil (2 percobaan).');
+    expect(overallReading(progress.classroom), 'Rata-rata, anak-anak berhasil di 3 dari 10 percobaan.');
+    expect(overallReading(rani), 'Rani berhasil di 5 dari 10 percobaan.');
     expect(
       firstVsLatestReading(progress.classroom),
-      'Percobaan terakhir di tiap level: 5 dari 10 berhasil, naik dari 0 dari 10 di percobaan pertama.',
+      'Percobaan pertama berhasil 0 dari 10, percobaan terakhir 5 dari 10.',
     );
-    expect(firstVsLatestReading(budi), 'Percobaan pertama dan terakhir di tiap level sama: 0 dari 10 berhasil.');
-    expect(
-      byDayReading(rani),
-      'Hari terakhir (9 Desember): 10 dari 10 berhasil, dibanding 0 dari 10 di hari pertama (2 Desember).',
-    );
-    expect(byDayReading(budi), 'Baru ada data dari 1 hari (9 Desember): 0 dari 10 percobaan berhasil.');
+    expect(firstVsLatestReading(budi), 'Percobaan pertama dan terakhir sama-sama berhasil 0 dari 10.');
+    expect(byDayReading(rani), 'Percobaan yang berhasil: 0 dari 10 pada 2 Desember, 10 dari 10 pada 9 Desember.');
+    expect(byDayReading(budi), 'Percobaan yang berhasil: 0 dari 10 pada 9 Desember.');
   });
 }
