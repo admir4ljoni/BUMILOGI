@@ -29,32 +29,26 @@ String _dayLabel(DateTime date) => '${date.day} ${monthNames[date.month - 1]}';
 
 // The line above the charts. Only called with attempts, so solvedRate isn't null.
 String overallReading(ProgressSummary p) {
-  final who = p.id == 0 ? 'Rata-rata kelas' : p.name;
-  return '$who: ${outOfTen(p.overall.solvedRate!)} percobaan berhasil (${p.overall.attempts} percobaan).';
+  final who = p.id == 0 ? 'Rata-rata, anak-anak' : p.name;
+  return '$who berhasil di ${outOfTen(p.overall.solvedRate!)} percobaan.';
 }
 
 // Under the first-vs-latest chart.
 String firstVsLatestReading(ProgressSummary p) {
-  final first = p.first.solvedRate!;
-  final latest = p.latest.solvedRate!;
-  if (outOfTen(first) == outOfTen(latest)) {
-    return 'Percobaan pertama dan terakhir di tiap level sama: ${outOfTen(latest)} berhasil.';
-  }
-  final direction = latest > first ? 'naik' : 'turun';
-  return 'Percobaan terakhir di tiap level: ${outOfTen(latest)} berhasil, $direction dari ${outOfTen(first)} '
-      'di percobaan pertama.';
+  final first = outOfTen(p.first.solvedRate!);
+  final latest = outOfTen(p.latest.solvedRate!);
+  if (first == latest) return 'Percobaan pertama dan terakhir sama-sama berhasil $latest.';
+  return 'Percobaan pertama berhasil $first, percobaan terakhir $latest.';
 }
 
 // Under the by-day chart. Every day in by_day has attempts, so its solvedRate isn't null.
 String byDayReading(ProgressSummary p) {
   final firstDay = p.byDay.first;
   final lastDay = p.byDay.last;
-  if (p.byDay.length == 1) {
-    return 'Baru ada data dari 1 hari (${_dayLabel(lastDay.date)}): '
-        '${outOfTen(lastDay.summary.solvedRate!)} percobaan berhasil.';
-  }
-  return 'Hari terakhir (${_dayLabel(lastDay.date)}): ${outOfTen(lastDay.summary.solvedRate!)} berhasil, '
-      'dibanding ${outOfTen(firstDay.summary.solvedRate!)} di hari pertama (${_dayLabel(firstDay.date)}).';
+  final last = '${outOfTen(lastDay.summary.solvedRate!)} pada ${_dayLabel(lastDay.date)}';
+  if (p.byDay.length == 1) return 'Percobaan yang berhasil: $last.';
+  return 'Percobaan yang berhasil: ${outOfTen(firstDay.summary.solvedRate!)} pada ${_dayLabel(firstDay.date)}, '
+      '$last.';
 }
 
 class ProgressTab extends StatefulWidget {
@@ -116,11 +110,6 @@ class _ProgressTabState extends State<ProgressTab> {
           Text(overallReading(shown), style: AppText.body),
           const SizedBox(height: Space.lg),
           Text('Percobaan pertama dan terakhir', style: AppText.cardTitle),
-          const SizedBox(height: Space.xs),
-          const Text(
-            'Efisiensi 100% berarti anak memakai keping paling sedikit (hanya jawaban yang berhasil).',
-            style: AppText.muted,
-          ),
           const SizedBox(height: Space.md),
           const _Legend([('Pertama', _firstColor), ('Terakhir', _latestColor)]),
           const SizedBox(height: Space.sm),
@@ -153,7 +142,7 @@ class _ProgressTabState extends State<ProgressTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Bagikan CSV setelah setiap sesi, misalnya ke WhatsApp atau Drive. Itu cadangan data penelitian.',
+            'Bagikan file CSV setelah setiap sesi, misalnya ke WhatsApp atau Google Drive.',
             style: AppText.body,
           ),
           const SizedBox(height: Space.md),
