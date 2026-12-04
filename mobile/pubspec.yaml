@@ -23,6 +23,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/logo.png # the splash logo, made from the repo's icon.png like the launcher icons
   # Bundled, not downloaded at runtime: the app must look right offline and start fast.
   fonts:
     - family: Unbounded
