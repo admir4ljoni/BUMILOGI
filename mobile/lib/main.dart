@@ -6,6 +6,7 @@ import 'api.dart';
 import 'auth.dart';
 import 'screens/classrooms.dart';
 import 'screens/login.dart';
+import 'screens/splash.dart';
 import 'theme.dart';
 
 // Set at build time: --dart-define=API_URL=http://<laptop LAN IP>:3000 or https://bumilogi.vercel.app
@@ -53,6 +54,7 @@ class GuruApp extends StatelessWidget {
         navigatorKey: navigatorKey,
         theme: buildTheme(),
         debugShowCheckedModeBanner: false,
+        builder: (context, child) => Splash(child: child!),
         home: const _Home(),
       ),
     );
