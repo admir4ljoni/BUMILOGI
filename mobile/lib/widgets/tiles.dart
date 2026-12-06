@@ -115,3 +115,27 @@ class ProgramStrip extends StatelessWidget {
     );
   }
 }
+
+// A loose arrow piece like the toy's (ink edge, hard shadow, no label). Decoration only: the splash,
+// the Beranda header and empty screens.
+class ToyTile extends StatelessWidget {
+  const ToyTile(this.command, {super.key, this.size = 48});
+
+  final String command;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: tileColors[command],
+        borderRadius: BorderRadius.circular(Radii.tile * size / 64),
+        border: Border.all(color: AppColors.ink, width: Lift.edgeWidth),
+        boxShadow: const [BoxShadow(color: AppColors.ink, offset: Offset(0, Lift.shadowOffset))],
+      ),
+      child: Center(child: ArrowGlyph(command, size: size * 0.54)),
+    );
+  }
+}
