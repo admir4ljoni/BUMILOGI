@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'api.dart';
 import 'auth.dart';
-import 'screens/classrooms.dart';
+import 'screens/home.dart';
 import 'screens/login.dart';
 import 'screens/splash.dart';
 import 'theme.dart';
@@ -29,7 +29,7 @@ Future<void> main() async {
   if (auth.signedIn) auth.checkSession(); // not awaited: never block startup on the network
 
   // Signing in or out swaps the home screen; also drop any screens pushed on top of it
-  // (Daftar over Masuk, Akun over Kelas saya).
+  // (Daftar over Masuk, a classroom over the home screen).
   var wasSignedIn = auth.signedIn;
   auth.addListener(() {
     if (auth.signedIn == wasSignedIn) return;
@@ -67,6 +67,6 @@ class _Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final signedIn = context.select<AuthState, bool>((auth) => auth.signedIn);
-    return signedIn ? const ClassroomsScreen() : const LoginScreen();
+    return signedIn ? const HomeScreen() : const LoginScreen();
   }
 }
