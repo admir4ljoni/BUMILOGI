@@ -1,15 +1,12 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../api.dart';
 import '../auth.dart';
+import '../browser.dart';
 import '../theme.dart';
 import '../widgets/error_text.dart';
 import '../widgets/press_button.dart';
-
-// MainActivity.kt answers this: it opens a link in the phone's browser.
-const _browser = MethodChannel('bumilogi/browser');
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -49,11 +46,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  void _openPage(String path) {
-    final baseUrl = context.read<AuthState>().api.baseUrl;
-    _browser.invokeMethod<bool>('open', '$baseUrl$path');
   }
 
   @override
@@ -117,8 +109,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const Text('Dengan mendaftar, Anda menyetujui:', style: AppText.muted),
                 Wrap(
                   children: [
-                    TextButton(onPressed: () => _openPage('/ketentuan'), child: const Text('Ketentuan layanan')),
-                    TextButton(onPressed: () => _openPage('/privasi'), child: const Text('Kebijakan privasi')),
+                    TextButton(
+                      onPressed: () => openWebPage(context, '/ketentuan'),
+                      child: const Text('Ketentuan layanan'),
+                    ),
+                    TextButton(
+                      onPressed: () => openWebPage(context, '/privasi'),
+                      child: const Text('Kebijakan privasi'),
+                    ),
                   ],
                 ),
               ],

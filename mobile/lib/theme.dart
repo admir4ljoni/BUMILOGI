@@ -38,6 +38,13 @@ const _editionColors = {
 
 Color editionColor(String token) => _editionColors[token] ?? AppColors.orange;
 
+// A brand color mixed into white, like the web's color-mix(... 35%, white): soft panels with ink text.
+Color tint(Color color) => Color.lerp(AppColors.white, color, 0.35)!;
+
+// Classrooms take turns through the palette by id, so each keeps its color.
+const _classroomColors = [AppColors.yellow, AppColors.green, AppColors.blue, AppColors.pink, AppColors.purple];
+Color classroomColor(int id) => _classroomColors[id % _classroomColors.length];
+
 class Space {
   static const xs = 4.0;
   static const sm = 8.0;
@@ -188,6 +195,24 @@ ThemeData buildTheme() {
       indicatorSize: TabBarIndicatorSize.tab,
       indicator: const UnderlineTabIndicator(borderSide: BorderSide(color: AppColors.orange, width: 4)),
       dividerColor: AppColors.line,
+    ),
+    // The bottom bar: flat white, the current tab in a yellow pill with an ink edge.
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: AppColors.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      height: 68,
+      indicatorColor: AppColors.yellow,
+      indicatorShape: const StadiumBorder(side: BorderSide(color: AppColors.ink, width: 2)),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => AppText.label.copyWith(
+          fontSize: 13,
+          color: states.contains(WidgetState.selected) ? AppColors.ink : AppColors.inkMuted,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(color: states.contains(WidgetState.selected) ? AppColors.ink : AppColors.inkMuted),
+      ),
     ),
     // Toasts: ink text on sand, radius 16.
     snackBarTheme: SnackBarThemeData(

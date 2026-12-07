@@ -2,9 +2,11 @@
 // retry, an empty state. Plus the toast for short confirmations.
 import 'package:material_ui/material_ui.dart';
 
+import '../models.dart';
 import '../theme.dart';
 import 'error_text.dart';
 import 'press_button.dart';
+import 'tiles.dart';
 
 // Sand blocks shaped like the rows that are coming, so the layout doesn't jump when they arrive.
 class Skeleton extends StatelessWidget {
@@ -65,9 +67,39 @@ class EmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(Space.screen),
       children: [
         const SizedBox(height: Space.xl),
+        const LooseTiles(),
+        const SizedBox(height: Space.lg),
         Text(message, style: AppText.muted, textAlign: TextAlign.center),
         if (action != null) ...[const SizedBox(height: Space.md), Center(child: action)],
       ],
+    );
+  }
+}
+
+// The four arrow pieces lying a little crooked, as if just tipped out of the box.
+class LooseTiles extends StatelessWidget {
+  const LooseTiles({super.key, this.size = 40});
+
+  final double size;
+
+  static const _angles = [-0.18, 0.12, -0.09, 0.22]; // radians
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < commands.length; i++)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: size / 8),
+              child: Transform.rotate(
+                angle: _angles[i],
+                child: ToyTile(commands[i], size: size),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
