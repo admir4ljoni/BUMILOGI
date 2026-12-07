@@ -55,8 +55,10 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  Animation<double> _part(double begin, double end, Curve curve) =>
-      CurvedAnimation(parent: _controller, curve: Interval(begin, end, curve: curve));
+  Animation<double> _part(double begin, double end, Curve curve) => CurvedAnimation(
+    parent: _controller,
+    curve: Interval(begin, end, curve: curve),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -76,8 +78,10 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
                   children: [
                     SlideTransition(
                       // Starts centered like the system splash, ends above the tiles.
-                      position: Tween(begin: const Offset(0, 0.32), end: Offset.zero)
-                          .animate(_part(0, 0.35, Curves.easeOutCubic)),
+                      position: Tween(
+                        begin: const Offset(0, 0.32),
+                        end: Offset.zero,
+                      ).animate(_part(0, 0.35, Curves.easeOutCubic)),
                       child: const Image(image: _logo, height: _logoHeight, semanticLabel: 'BUMILOGI'),
                     ),
                     const SizedBox(height: Space.lg),
@@ -89,7 +93,7 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
                             padding: EdgeInsets.only(right: i == commands.length - 1 ? 0 : Space.sm),
                             child: ScaleTransition(
                               scale: _part(0.2 + 0.1 * i, 0.45 + 0.1 * i, Curves.easeOutBack),
-                              child: _Tile(commands[i]),
+                              child: ToyTile(commands[i], size: _tileSize),
                             ),
                           ),
                       ],
@@ -100,28 +104,6 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
             ),
           ),
       ],
-    );
-  }
-}
-
-// A small arrow tile like the toy's pieces: ink edge and hard shadow, no label.
-class _Tile extends StatelessWidget {
-  const _Tile(this.command);
-
-  final String command;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: _tileSize,
-      height: _tileSize,
-      decoration: BoxDecoration(
-        color: tileColors[command],
-        borderRadius: BorderRadius.circular(Radii.tile * _tileSize / 64),
-        border: Border.all(color: AppColors.ink, width: Lift.edgeWidth),
-        boxShadow: const [BoxShadow(color: AppColors.ink, offset: Offset(0, Lift.shadowOffset))],
-      ),
-      child: Center(child: ArrowGlyph(command, size: 26)),
     );
   }
 }
