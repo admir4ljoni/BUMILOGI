@@ -59,10 +59,10 @@ void paintBoard(
       ..strokeWidth = 6 * unit,
   );
 
-  // Obstacles: a sand block with a darker side below it, for a 3D-ish look.
+  // Obstacles: a rock block with a darker side below it, for a 3D-ish look.
   for (final o in level.obstacles) {
     canvas.drawRRect(cellRect(o.x, o.y, 10), fill..color = AppColors.ink.withValues(alpha: 0.28));
-    canvas.drawRRect(cellRect(o.x, o.y, -4), fill..color = AppColors.sand);
+    canvas.drawRRect(cellRect(o.x, o.y, -4), fill..color = AppColors.rock);
     canvas.drawRRect(
       cellRect(o.x, o.y, -4),
       stroke

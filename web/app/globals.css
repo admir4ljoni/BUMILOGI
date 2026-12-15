@@ -17,6 +17,7 @@
   --orange-deep: #a8521a;
   --cream: #f5efe6;
   --sand: #e8dfd3;
+  --rock: #b39674; /* obstacles: bold enough to read on the cream board */
   --line: #e3dbd0;
   --ink: #2b2622;
   --ink-muted: #6b6158;
@@ -1473,7 +1474,7 @@ button {
 .level-cell.is-route .level-step {
   color: var(--ink);
 }
-/* Pieces: the pawn is a circle in the edition color, the target a star, an obstacle a sand block. */
+/* Pieces: the pawn is a circle in the edition color, the target a star, an obstacle a rock block. */
 .level-token {
   display: block;
   width: 70%;
@@ -1492,7 +1493,7 @@ button {
 .level-token.is-obstacle {
   width: 84%;
   border-radius: 8px;
-  background: var(--sand);
+  background: var(--rock);
   box-shadow: 0 4px 0 rgba(43, 38, 34, 0.35);
 }
 .level-piece .level-token {

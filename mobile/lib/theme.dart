@@ -20,7 +20,8 @@ class AppColors {
 
   static const white = Color(0xFFFFFFFF);
   static const cream = Color(0xFFF5EFE6); // board cells, soft panels
-  static const sand = Color(0xFFE8DFD3); // obstacles, neutral badges, skeletons
+  static const sand = Color(0xFFE8DFD3); // neutral badges, skeletons
+  static const rock = Color(0xFFB39674); // obstacles
   static const line = Color(0xFFE3DBD0); // borders, dividers
   static const ink = Color(0xFF2B2622); // text, edges, shadows
   static const inkMuted = Color(0xFF6B6158);
