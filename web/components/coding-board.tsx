@@ -95,7 +95,7 @@ export function draw(ctx: CanvasRenderingContext2D, m: Layout & { color: string 
     ctx.fillStyle = "rgba(43, 38, 34, 0.28)";
     ctx.fill();
     cell(x, y, -4);
-    ctx.fillStyle = css("--sand");
+    ctx.fillStyle = css("--rock");
     ctx.fill();
     ctx.lineWidth = 3;
     ctx.strokeStyle = "rgba(43, 38, 34, 0.35)";
